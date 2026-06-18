@@ -31,6 +31,4 @@ COPY .docker/apache.conf /etc/apache2/sites-available/000-default.conf
 
 EXPOSE 80
 
-RUN php artisan config:cache
-
 CMD ["bash", "-c", "a2dismod mpm_event mpm_worker; a2enmod mpm_prefork; apache2-foreground"]
