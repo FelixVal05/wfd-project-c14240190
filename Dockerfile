@@ -21,6 +21,8 @@ COPY . .
 
 RUN composer install --no-dev --optimize-autoloader --ignore-platform-req=ext-gd
 
+RUN chmod -R 777 storage bootstrap/cache
+
 COPY .docker/apache.conf /etc/apache2/sites-available/000-default.conf
 
 EXPOSE 80
