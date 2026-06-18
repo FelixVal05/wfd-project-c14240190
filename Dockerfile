@@ -1,4 +1,4 @@
-FROM php:8.2-cli
+FROM php:8.2-apache
 
 RUN apt-get update && apt-get install -y \
     libpng-dev \
@@ -6,20 +6,23 @@ RUN apt-get update && apt-get install -y \
     libfreetype6-dev \
     libonig-dev \
     libzip-dev \
+    libxml2-dev \
     zip \
     unzip \
     git \
-    curl \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install gd pdo pdo_mysql mbstring xml fileinfo zip
+    && docker-php-ext-install gd pdo pdo_mysql mbstring xml fileinfo zip \
+    && a2enmod rewrite
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-WORKDIR /app
+WORKDIR /var/www/html
 COPY . .
 
 RUN composer install --no-dev --optimize-autoloader --ignore-platform-req=ext-gd
 
-EXPOSE 8000
+COPY .docker/apache.conf /etc/apache2/sites-available/000-default.conf
 
-CMD php artisan serve --host=0.0.0.0 --port=$PORT
+EXPOSE 80
+
+CMD ["apache2-foreground"]
