@@ -7,6 +7,7 @@
         ::-webkit-scrollbar { display: none; }
         * { scrollbar-width: none; }
     </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
 </head>
 <body class="bg-slate-50">
     <button data-drawer-target="user-sidebar" data-drawer-toggle="user-sidebar" aria-controls="user-sidebar" type="button" class="text-heading bg-transparent box-border border border-transparent hover:bg-neutral-secondary-medium focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded-base ms-3 mt-3 text-sm p-2 focus:outline-none inline-flex sm:hidden">
