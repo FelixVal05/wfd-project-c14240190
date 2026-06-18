@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+
+@import "flowbite/src/themes/default";
+@plugin "flowbite/plugin";
+@source "../../node_modules/flowbite";
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@layer components {
+    .card-blokees {
+        /* State Awal */
+        @apply bg-white border border-slate-200 rounded-xl transition-all duration-300 overflow-hidden shadow-sm;
+    }
+
+    .card-blokees:hover {
+        /* Efek Hover Standar */
+        @apply -translate-y-1 border-blue-400 shadow-md;
+    }
+
+    /* Kamu juga bisa atur supaya semua icon di dalam card berubah warna saat card di-hover */
+    .card-blokees:hover .icon-action {
+        @apply text-blue-600 scale-110;
+    }
+}
