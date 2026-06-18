@@ -18,6 +18,7 @@
     </button>
 
     <aside id="seller-sidebar" class="fixed top-0 left-0 z-40 w-64 h-screen transition-transform -translate-x-full sm:translate-x-0" aria-label="Sidebar">
+        <div class="fixed inset-0 z-30 bg-black bg-opacity-50 hidden sm:hidden" id="sidebar-overlay" onclick="closeSidebar()"></div>
         <div class="h-full px-3 py-4 overflow-y-auto bg-slate-900 flex flex-col justify-between">
             <div>
                 <a href="/" class="flex items-center ps-2.5 mb-6">
@@ -123,3 +124,12 @@
     ::-webkit-scrollbar { display: none; }
     * { scrollbar-width: none; }
 </style>
+<script>
+    function closeSidebar() {
+        document.getElementById('seller-sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-overlay').classList.add('hidden');
+    }
+    document.querySelector('[data-drawer-toggle="seller-sidebar"]').addEventListener('click', function() {
+        document.getElementById('sidebar-overlay').classList.toggle('hidden');
+    });
+</script>
