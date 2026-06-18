@@ -10,6 +10,8 @@ RUN apt-get update && apt-get install -y \
     zip \
     unzip \
     git \
+    nodejs \
+    npm \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install gd pdo pdo_mysql mbstring xml fileinfo zip \
     && a2enmod rewrite
@@ -20,6 +22,8 @@ WORKDIR /var/www/html
 COPY . .
 
 RUN composer install --no-dev --optimize-autoloader --ignore-platform-req=ext-gd
+
+RUN npm install && npm run build
 
 RUN chmod -R 777 storage bootstrap/cache
 
