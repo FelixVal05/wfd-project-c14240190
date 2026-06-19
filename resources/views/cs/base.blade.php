@@ -10,15 +10,18 @@
     </style>
 </head>
 <body class="bg-slate-50">
-    <button data-drawer-target="cs-sidebar" data-drawer-toggle="cs-sidebar" aria-controls="cs-sidebar" type="button" class="text-heading bg-transparent box-border border border-transparent hover:bg-neutral-secondary-medium focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded-base ms-3 mt-3 text-sm p-2 focus:outline-none inline-flex sm:hidden">
-        <span class="sr-only">Open sidebar</span>
-        <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-            <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10"/>
-        </svg>
-    </button>
 
+    {{-- Mobile Top Bar --}}
+    <div class="sm:hidden fixed top-0 left-0 right-0 z-50 bg-slate-900 px-4 py-3 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-2">
+            <img src="{{ Vite::asset('resources/assets/blokees_logo.jpeg') }}" class="h-8 rounded-lg" alt="blokees-logo">
+            <span class="text-white font-bold text-lg">Blokees</span>
+        </a>
+        <span class="text-xs text-green-400 font-semibold">Customer Support</span>
+    </div>
+
+    {{-- Desktop Sidebar --}}
     <aside id="cs-sidebar" class="fixed top-0 left-0 z-40 w-64 h-screen transition-transform -translate-x-full sm:translate-x-0" aria-label="Sidebar">
-        <div class="fixed inset-0 z-30 bg-black bg-opacity-50 hidden sm:hidden" id="sidebar-overlay" onclick="closeSidebar()"></div>
         <div class="h-full px-3 py-4 overflow-y-auto bg-slate-900 flex flex-col justify-between">
             <div>
                 <a href="/" class="flex items-center ps-2.5 mb-6">
@@ -67,12 +70,13 @@
         </div>
     </aside>
 
-    <div class="p-4 sm:ml-64">
-        <div class="sticky top-0 z-50 -mt-5 -mx-5 mb-8 bg-slate-900 px-8 py-8 shadow-lg border-b border-slate-800 w-[calc(100%+2.5rem)]">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    {{-- Main Content --}}
+    <div class="sm:ml-64 pt-16 sm:pt-0 pb-20 sm:pb-0 px-4 sm:p-4">
+        <div class="sticky top-14 sm:top-0 z-30 -mx-4 sm:-mx-5 mb-8 bg-slate-900 px-6 sm:px-8 py-5 sm:py-8 shadow-lg border-b border-slate-800 w-[calc(100%+2rem)] sm:w-[calc(100%+2.5rem)] sm:-mt-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 sm:gap-4">
                 <div>
-                    <h1 class="text-3xl font-extrabold text-white tracking-tight">@yield('subtitle')</h1>
-                    <p class="text-slate-400 text-sm mt-1">@yield('caption')</p>
+                    <h1 class="text-xl sm:text-3xl font-extrabold text-white tracking-tight">@yield('subtitle')</h1>
+                    <p class="text-slate-400 text-xs sm:text-sm mt-1">@yield('caption')</p>
                 </div>
                 <div>@yield('search')</div>
             </div>
@@ -81,16 +85,36 @@
             @yield('content')
         </div>
     </div>
+
+    {{-- Mobile Bottom Navigation --}}
+    <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-900 border-t border-slate-700 px-2 py-2">
+        <div class="flex justify-around items-center">
+            <a href="{{ route('cs.dashboard') }}" class="flex flex-col items-center text-slate-400 hover:text-white transition">
+                <span class="text-xl">📊</span>
+                <span class="text-xs mt-0.5">Home</span>
+            </a>
+            <a href="{{ route('cs.chats.index') }}" class="flex flex-col items-center text-slate-400 hover:text-white transition">
+                <span class="text-xl">💬</span>
+                <span class="text-xs mt-0.5">Chats</span>
+            </a>
+            <a href="{{ route('cs.reports.index') }}" class="flex flex-col items-center text-slate-400 hover:text-white transition">
+                <span class="text-xl">🚨</span>
+                <span class="text-xs mt-0.5">Reports</span>
+            </a>
+            <a href="{{ route('cs.bans.index') }}" class="flex flex-col items-center text-slate-400 hover:text-white transition">
+                <span class="text-xl">🔨</span>
+                <span class="text-xs mt-0.5">Bans</span>
+            </a>
+            <form method="POST" action="{{ route('logout') }}" class="flex flex-col items-center">
+                @csrf
+                <button type="submit" class="flex flex-col items-center text-red-400 hover:text-red-300 transition">
+                    <span class="text-xl">🚪</span>
+                    <span class="text-xs mt-0.5">Logout</span>
+                </button>
+            </form>
+        </div>
+    </nav>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
 </body>
-<script>
-    function closeSidebar() {
-        document.getElementById('seller-sidebar').classList.add('-translate-x-full');
-        document.getElementById('sidebar-overlay').classList.add('hidden');
-    }
-    
-    document.querySelector('[data-drawer-toggle="seller-sidebar"]').addEventListener('click', function() {
-        document.getElementById('sidebar-overlay').classList.toggle('hidden');
-    });
-</script>
 </html>
