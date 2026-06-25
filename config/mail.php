@@ -50,7 +50,13 @@ return [
         ],
 
         'mailtrap' => [
-            'transport' => 'custom',
+            'transport' => 'smtp',
+            'host' => 'sandbox.smtp.mailtrap.io',
+            'port' => 2525, // KUNCI UTAMA: Port 2525 biasanya tidak diblokir oleh Railway (tidak seperti port 587)
+            'username' => env('MAILTRAP_USERNAME'),
+            'password' => env('MAILTRAP_PASSWORD'),
+            'timeout' => null,
+            'local_domain' => env('MAIL_EHLO_DOMAIN'),
         ],
 
         'ses' => [
