@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Http;
 use Symfony\Component\Mailer\Transport\AbstractHttpTransport;
@@ -31,11 +32,8 @@ class AppServiceProvider extends ServiceProvider
                 protected function doSend(RawMessage $message): SentMessage
                 {
                     $email = Message::fromTemplate($message);
-                    
-                    // Mengambil nilai dari Railway Variables kamu
                     $token = env('MAILTRAP_API_TOKEN');
 
-                    // Tembak langsung ke API Mailtrap Production
                     $response = Http::withHeaders([
                         'Authorization' => "Bearer {$token}",
                         'Accept' => 'application/json',
