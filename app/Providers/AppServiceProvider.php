@@ -24,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Mail::extend('mailtrap', function (array $config) {
             return (new MailtrapTransportFactory)->create(
-                new Dsn('mailtrap+sandbox', 'default', $config['token'] ?? env('MAILTRAP_API_TOKEN'))
+                new Dsn('mailtrap+api', 'default', $config['token'] ?? env('MAILTRAP_API_TOKEN'))
             );
         });
     }
