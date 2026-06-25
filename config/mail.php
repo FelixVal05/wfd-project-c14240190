@@ -51,8 +51,6 @@ return [
 
         'mailtrap' => [
             'transport' => 'custom',
-            'via' => \Symfony\Component\Mailer\Bridge\Mailtrap\Transport\MailtrapTransportFactory::class,
-            'token' => env('MAILTRAP_API_TOKEN'),
         ],
 
         'ses' => [
