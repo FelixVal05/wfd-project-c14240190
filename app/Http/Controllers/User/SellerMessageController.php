@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
@@ -12,13 +13,14 @@ class SellerMessageController extends Controller
     {
         $stock = SellerStock::with('seller', 'product')->findOrFail($sellerStockId);
         $messages = SellerMessage::where('seller_stock_id', $sellerStockId)
-            ->where(function($q) {
+            ->where(function ($q) {
                 $q->where('sender_id', auth()->id())
-                  ->orWhere('receiver_id', auth()->id());
+                    ->orWhere('receiver_id', auth()->id());
             })
             ->with('sender')
             ->oldest()
             ->get();
+
         return view('user.messages.show', compact('stock', 'messages'));
     }
 
@@ -40,13 +42,14 @@ class SellerMessageController extends Controller
     public function poll($sellerStockId)
     {
         $messages = SellerMessage::where('seller_stock_id', $sellerStockId)
-            ->where(function($q) {
+            ->where(function ($q) {
                 $q->where('sender_id', auth()->id())
-                  ->orWhere('receiver_id', auth()->id());
+                    ->orWhere('receiver_id', auth()->id());
             })
             ->with('sender')
             ->oldest()
             ->get();
+
         return response()->json($messages);
     }
 }

@@ -18,6 +18,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = ['name', 'email', 'password', 'role'];
+
     protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
@@ -28,9 +29,20 @@ class User extends Authenticatable
         ];
     }
 
-    public function isAdmin(): bool { return $this->role === 'admin'; }
-    public function isSeller(): bool { return $this->role === 'seller'; }
-    public function isUser(): bool { return $this->role === 'user'; }
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isSeller(): bool
+    {
+        return $this->role === 'seller';
+    }
+
+    public function isUser(): bool
+    {
+        return $this->role === 'user';
+    }
 
     public function wallet()
     {
@@ -47,7 +59,18 @@ class User extends Authenticatable
         return $this->role !== $this->original_role;
     }
 
-    public function ban() { return $this->hasOne(Ban::class)->where('banned_until', '>', now()); }
-    public function isBanned(): bool { return $this->ban()->exists(); }
-    public function isCS(): bool { return $this->role === 'customer_support'; }
+    public function ban()
+    {
+        return $this->hasOne(Ban::class)->where('banned_until', '>', now());
+    }
+
+    public function isBanned(): bool
+    {
+        return $this->ban()->exists();
+    }
+
+    public function isCS(): bool
+    {
+        return $this->role === 'customer_support';
+    }
 }

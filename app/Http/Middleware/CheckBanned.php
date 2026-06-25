@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Middleware;
 
 use Closure;
@@ -12,10 +13,12 @@ class CheckBanned
         if (Auth::check() && Auth::user()->isBanned()) {
             $ban = Auth::user()->ban;
             Auth::logout();
+
             return redirect()->route('login')->withErrors([
-                'email' => 'Your account is banned until ' . $ban->banned_until->format('d M Y H:i') . '. Reason: ' . $ban->reason
+                'email' => 'Your account is banned until '.$ban->banned_until->format('d M Y H:i').'. Reason: '.$ban->reason,
             ]);
         }
+
         return $next($request);
     }
 }

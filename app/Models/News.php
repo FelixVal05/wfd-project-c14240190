@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class News extends Model
 {
-    protected $fillable = ['title','link','content','thumbnail'];
+    protected $fillable = ['title', 'link', 'content', 'thumbnail'];
 }

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
@@ -12,8 +13,11 @@ class UserPaymentQrMail extends Mailable
     use Queueable, SerializesModels;
 
     public string $qrCodePng;
+
     public float $total;
+
     public string $userName;
+
     public string $verifyUrl;
 
     public function __construct(string $qrCodePng, float $total, string $userName, string $verifyUrl)

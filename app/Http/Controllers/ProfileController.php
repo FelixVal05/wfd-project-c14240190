@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ class ProfileController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
+            'email' => 'required|email|unique:users,email,'.$user->id,
             'password' => 'nullable|min:8|confirmed',
         ]);
 
@@ -39,6 +40,7 @@ class ProfileController extends Controller
             return view('seller.profile');
         }
         $updateRoute = 'user.profile.update';
+
         return view('user.profile', compact('updateRoute'));
     }
 
@@ -48,7 +50,7 @@ class ProfileController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
+            'email' => 'required|email|unique:users,email,'.$user->id,
             'password' => 'nullable|min:8|confirmed',
         ]);
 
@@ -62,6 +64,7 @@ class ProfileController extends Controller
         }
 
         $user->update($data);
+
         return back()->with('success', 'Profile updated successfully.');
     }
 }

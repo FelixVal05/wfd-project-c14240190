@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Seller;
 
 use App\Http\Controllers\Controller;
@@ -17,9 +18,9 @@ class MessageController extends Controller
         $conversations = SellerMessage::whereIn('seller_stock_id', $sellerStockIds)
             ->with('sender', 'sellerStock.product')
             ->get()
-            ->groupBy(fn($m) => $m->seller_stock_id . '_' . ($m->sender_id === auth()->id() ? $m->receiver_id : $m->sender_id));
+            ->groupBy(fn ($m) => $m->seller_stock_id.'_'.($m->sender_id === auth()->id() ? $m->receiver_id : $m->sender_id));
 
-        $chats = $conversations->map(fn($messages) => $messages->last());
+        $chats = $conversations->map(fn ($messages) => $messages->last());
 
         return view('seller.messages.index', compact('chats'));
     }
@@ -30,7 +31,7 @@ class MessageController extends Controller
         $user = User::findOrFail($userId);
 
         $messages = SellerMessage::where('seller_stock_id', $sellerStockId)
-            ->where(function($q) use ($userId) {
+            ->where(function ($q) use ($userId) {
                 $q->where('sender_id', $userId)->orWhere('receiver_id', $userId);
             })
             ->with('sender')
@@ -58,7 +59,7 @@ class MessageController extends Controller
     public function poll($sellerStockId, $userId)
     {
         $messages = SellerMessage::where('seller_stock_id', $sellerStockId)
-            ->where(function($q) use ($userId) {
+            ->where(function ($q) use ($userId) {
                 $q->where('sender_id', $userId)->orWhere('receiver_id', $userId);
             })
             ->with('sender')

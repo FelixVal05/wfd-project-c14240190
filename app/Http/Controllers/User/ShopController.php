@@ -1,18 +1,19 @@
 <?php
+
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Mail\UserPaymentQrMail;
+use App\Models\ProductReview;
 use App\Models\SellerOrder;
-use App\Models\SellerOrderItem;
 use App\Models\SellerOrderConfirmation;
+use App\Models\SellerOrderItem;
 use App\Models\SellerStock;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\PngWriter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use Endroid\QrCode\QrCode;
-use Endroid\QrCode\Writer\PngWriter;
-use App\Models\ProductReview;
 
 class ShopController extends Controller
 {
@@ -21,8 +22,9 @@ class ShopController extends Controller
     {
         $stocks = SellerStock::where('stock', '>', 0)
             ->where('seller_id', '!=', auth()->id()) // exclude seller sendiri
-            ->with('product.images', 'seller','reviews')
+            ->with('product.images', 'seller', 'reviews')
             ->get();
+
         return view('user.shop.index', compact('stocks'));
     }
 
@@ -34,14 +36,14 @@ class ShopController extends Controller
             'items.*.quantity' => 'required|integer|min:0',
         ]);
 
-        $filteredItems = array_filter($request->items, fn($i) => $i['quantity'] > 0);
+        $filteredItems = array_filter($request->items, fn ($i) => $i['quantity'] > 0);
 
         if (empty($filteredItems)) {
             return back()->withErrors(['items' => 'Please select at least one product.']);
         }
 
         // Pastikan semua dari seller yang sama
-        $sellerIds = collect($filteredItems)->map(function($item) {
+        $sellerIds = collect($filteredItems)->map(function ($item) {
             return SellerStock::find($item['seller_stock_id'])->seller_id;
         })->unique();
 
@@ -78,7 +80,9 @@ class ShopController extends Controller
         $total = session('user_checkout_total');
         $sellerId = session('user_checkout_seller');
 
-        if (!$items) return redirect()->route('user.shop.index');
+        if (! $items) {
+            return redirect()->route('user.shop.index');
+        }
 
         $user = auth()->user();
 
@@ -112,7 +116,7 @@ class ShopController extends Controller
 
         $verifyUrl = route('user.shop.pay', $token);
         $qrCode = new QrCode($verifyUrl);
-        $writer = new PngWriter();
+        $writer = new PngWriter;
         $result = $writer->write($qrCode);
         $qrCodePng = base64_encode($result->getString());
 
@@ -154,12 +158,14 @@ class ShopController extends Controller
     public function waiting($id)
     {
         $order = SellerOrder::where('user_id', auth()->id())->findOrFail($id);
+
         return view('user.shop.waiting', compact('order'));
     }
 
     public function paymentStatus($id)
     {
         $order = SellerOrder::where('user_id', auth()->id())->findOrFail($id);
+
         return response()->json(['verified' => $order->payment_verified]);
     }
 
@@ -169,12 +175,14 @@ class ShopController extends Controller
             ->where('payment_verified', false)
             ->findOrFail($id);
         $order->delete();
+
         return redirect()->route('user.shop.index')->with('success', 'Order cancelled.');
     }
 
     public function orders()
     {
         $orders = SellerOrder::where('user_id', auth()->id())->latest()->get();
+
         return view('user.shop.orders', compact('orders'));
     }
 
@@ -183,6 +191,7 @@ class ShopController extends Controller
         $order = SellerOrder::where('user_id', auth()->id())
             ->with('items.sellerStock.product', 'confirmation', 'seller')
             ->findOrFail($id);
+
         return view('user.shop.order_show', compact('order'));
     }
 
@@ -220,6 +229,7 @@ class ShopController extends Controller
         }
 
         $order->update(['status' => 'finished']);
+
         return redirect()->route('user.shop.order.show', $id)->with('success', 'Order confirmed!');
     }
 }

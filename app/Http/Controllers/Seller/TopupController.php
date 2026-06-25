@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Seller;
 
 use App\Http\Controllers\Controller;
@@ -12,6 +13,7 @@ class TopupController extends Controller
     public function index()
     {
         $topups = auth()->user()->topups()->latest()->get();
+
         return view('seller.topup.index', compact('topups'));
     }
 
@@ -27,7 +29,7 @@ class TopupController extends Controller
             'password' => 'required',
         ]);
 
-        if (!Hash::check($request->password, auth()->user()->password)) {
+        if (! Hash::check($request->password, auth()->user()->password)) {
             return back()->withErrors(['password' => 'Incorrect password.']);
         }
 
@@ -39,7 +41,10 @@ class TopupController extends Controller
 
     public function showOtp()
     {
-        if (!session('topup_amount')) return redirect()->route('seller.topup.form');
+        if (! session('topup_amount')) {
+            return redirect()->route('seller.topup.form');
+        }
+
         return view('seller.topup.otp');
     }
 
@@ -49,7 +54,7 @@ class TopupController extends Controller
 
         $otp = OtpController::verify(auth()->id(), 'topup', $request->code);
 
-        if (!$otp) {
+        if (! $otp) {
             return back()->withErrors(['code' => 'Invalid or expired OTP.']);
         }
 

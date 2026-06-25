@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
@@ -14,12 +15,14 @@ class SupportChatController extends Controller
             ['user_id' => auth()->id(), 'status' => 'open'],
             ['cs_id' => null]
         );
+
         return redirect()->route('user.support.show', $chat->id);
     }
 
     public function show($id)
     {
         $chat = SupportChat::where('user_id', auth()->id())->findOrFail($id);
+
         return view('user.support.show', compact('chat'));
     }
 
@@ -31,6 +34,7 @@ class SupportChatController extends Controller
             'sender_id' => auth()->id(),
             'message' => $request->message,
         ]);
+
         return response()->json(['success' => true]);
     }
 
@@ -43,6 +47,7 @@ class SupportChatController extends Controller
             ->get()
             ->reverse()
             ->values();
+
         return response()->json($messages);
     }
 }

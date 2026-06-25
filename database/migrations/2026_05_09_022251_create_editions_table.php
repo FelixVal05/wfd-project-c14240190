@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('editions', function (Blueprint $table) {
             $table->id();
             $table->string('name_edition');
-            $table->string('size',length:6);
+            $table->string('size', length: 6);
             $table->text('description_edition');
             $table->foreignId('brand_id')->constrained()->onUpdate('cascade')->onDelete('cascade');
             $table->timestamps();

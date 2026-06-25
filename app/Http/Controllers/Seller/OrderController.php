@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Seller;
 
 use App\Http\Controllers\Controller;
@@ -8,11 +9,12 @@ use App\Models\AdminOrderItem;
 use App\Models\OrderConfirmation;
 use App\Models\Product;
 use App\Models\SellerStock;
+use App\Models\User;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\PngWriter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use Endroid\QrCode\QrCode;
-use Endroid\QrCode\Writer\PngWriter;
 
 class OrderController extends Controller
 {
@@ -23,6 +25,7 @@ class OrderController extends Controller
             ->where('created_at', '<', now()->subMinutes(10))
             ->delete();
         $products = Product::where('stock', '>', 0)->with('images')->get();
+
         return view('seller.orders.products', compact('products'));
     }
 
@@ -35,7 +38,7 @@ class OrderController extends Controller
         ]);
 
         // Filter hanya yang qty > 0
-        $filteredItems = array_filter($request->items, fn($i) => $i['quantity'] > 0);
+        $filteredItems = array_filter($request->items, fn ($i) => $i['quantity'] > 0);
 
         if (empty($filteredItems)) {
             return back()->withErrors(['items' => 'Please select at least one product.']);
@@ -55,6 +58,7 @@ class OrderController extends Controller
         }
 
         session(['checkout_items' => array_values($filteredItems), 'checkout_total' => $total]);
+
         return view('seller.orders.checkout', compact('items', 'total'));
     }
 
@@ -64,7 +68,9 @@ class OrderController extends Controller
         $items = session('checkout_items');
         $total = session('checkout_total');
 
-        if (!$items) return redirect()->route('seller.orders.products');
+        if (! $items) {
+            return redirect()->route('seller.orders.products');
+        }
 
         $seller = auth()->user();
 
@@ -100,7 +106,7 @@ class OrderController extends Controller
         // Generate QR Code berisi link verifikasi
         $verifyUrl = route('seller.orders.pay', $token);
         $qrCode = new QrCode($verifyUrl);
-        $writer = new PngWriter();
+        $writer = new PngWriter;
         $result = $writer->write($qrCode);
         $qrCodePng = base64_encode($result->getString());
         Mail::to($seller->email)->send(new PaymentQrMail($qrCodePng, $total, $seller->name, $verifyUrl));
@@ -125,7 +131,7 @@ class OrderController extends Controller
 
         $seller->wallet->decrement('balance', $order->total_price);
 
-        $admin = \App\Models\User::where('role', 'admin')->first();
+        $admin = User::where('role', 'admin')->first();
         $admin->wallet->increment('balance', $order->total_price);
 
         $order->update(['payment_verified' => true]);
@@ -136,6 +142,7 @@ class OrderController extends Controller
     public function index()
     {
         $orders = AdminOrder::where('seller_id', auth()->id())->latest()->get();
+
         return view('seller.orders.index', compact('orders'));
     }
 
@@ -144,6 +151,7 @@ class OrderController extends Controller
         $order = AdminOrder::where('seller_id', auth()->id())
             ->with('items.product', 'confirmation')
             ->findOrFail($id);
+
         return view('seller.orders.show', compact('order'));
     }
 
@@ -175,6 +183,7 @@ class OrderController extends Controller
         }
 
         $order->update(['status' => 'finished']);
+
         return redirect()->route('seller.orders.show', $id)->with('success', 'Order confirmed! Stock added.');
     }
 

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Seller;
 
 use App\Http\Controllers\Controller;
@@ -13,6 +14,7 @@ class CustomerOrderController extends Controller
             ->where('payment_verified', true)
             ->with('user', 'items.sellerStock.product')
             ->latest()->get();
+
         return view('seller.customer_orders.index', compact('orders'));
     }
 
@@ -21,6 +23,7 @@ class CustomerOrderController extends Controller
         $order = SellerOrder::where('seller_id', auth()->id())
             ->with('user', 'items.sellerStock.product', 'confirmation')
             ->findOrFail($id);
+
         return view('seller.customer_orders.show', compact('order'));
     }
 
@@ -31,6 +34,7 @@ class CustomerOrderController extends Controller
             ->whereIn('status', ['pending', 'process', 'shipped', 'delivered'])
             ->findOrFail($id);
         $order->update(['status' => $request->status]);
+
         return back()->with('success', 'Status updated.');
     }
 
@@ -41,6 +45,7 @@ class CustomerOrderController extends Controller
             ->findOrFail($id);
 
         $order->update(['status' => 'process']);
+
         return back()->with('success', 'Order accepted.');
     }
 
@@ -62,6 +67,7 @@ class CustomerOrderController extends Controller
         }
 
         $order->update(['status' => 'cancelled']);
+
         return back()->with('success', 'Order rejected. Customer balance refunded.');
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Seller;
 
 use App\Exports\SellerOrdersExport;
@@ -15,14 +16,18 @@ class ReportController extends Controller
             ->where('seller_id', auth()->id())
             ->where('payment_verified', true);
 
-        if ($request->filled('from'))
+        if ($request->filled('from')) {
             $query->whereDate('created_at', '>=', $request->from);
-        if ($request->filled('to'))
+        }
+        if ($request->filled('to')) {
             $query->whereDate('created_at', '<=', $request->to);
-        if ($request->filled('status'))
+        }
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
-        if ($request->filled('product'))
-            $query->whereHas('items.sellerStock.product', fn($q) => $q->where('name_product', 'like', '%' . $request->product . '%'));
+        }
+        if ($request->filled('product')) {
+            $query->whereHas('items.sellerStock.product', fn ($q) => $q->where('name_product', 'like', '%'.$request->product.'%'));
+        }
 
         $orders = $query->latest()->get();
         $total = $orders->where('status', 'finished')->sum('total_price');
@@ -33,6 +38,7 @@ class ReportController extends Controller
     public function export(Request $request)
     {
         $filters = $request->only(['from', 'to', 'status', 'product']);
-        return Excel::download(new SellerOrdersExport($filters, auth()->id()), 'seller-orders-' . now()->format('Ymd') . '.xlsx');
+
+        return Excel::download(new SellerOrdersExport($filters, auth()->id()), 'seller-orders-'.now()->format('Ymd').'.xlsx');
     }
 }

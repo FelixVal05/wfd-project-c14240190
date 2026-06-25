@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Exports;
 
 use App\Models\AdminOrder;
@@ -21,14 +22,18 @@ class AdminOrdersExport implements FromCollection, WithHeadings, WithMapping, Wi
     {
         $query = AdminOrder::with('seller', 'items.product');
 
-        if (!empty($this->filters['from']))
+        if (! empty($this->filters['from'])) {
             $query->whereDate('created_at', '>=', $this->filters['from']);
-        if (!empty($this->filters['to']))
+        }
+        if (! empty($this->filters['to'])) {
             $query->whereDate('created_at', '<=', $this->filters['to']);
-        if (!empty($this->filters['status']))
+        }
+        if (! empty($this->filters['status'])) {
             $query->where('status', $this->filters['status']);
-        if (!empty($this->filters['seller']))
-            $query->whereHas('seller', fn($q) => $q->where('name', 'like', '%' . $this->filters['seller'] . '%'));
+        }
+        if (! empty($this->filters['seller'])) {
+            $query->whereHas('seller', fn ($q) => $q->where('name', 'like', '%'.$this->filters['seller'].'%'));
+        }
 
         return $query->latest()->get();
     }
@@ -43,8 +48,8 @@ class AdminOrdersExport implements FromCollection, WithHeadings, WithMapping, Wi
         return [
             $order->id,
             $order->seller->name,
-            $order->items->map(fn($i) => $i->product->name_product . ' x' . $i->quantity)->join(', '),
-            'Rp ' . number_format($order->total_price, 0, ',', '.'),
+            $order->items->map(fn ($i) => $i->product->name_product.' x'.$i->quantity)->join(', '),
+            'Rp '.number_format($order->total_price, 0, ',', '.'),
             ucfirst($order->status),
             $order->created_at->format('d M Y'),
         ];

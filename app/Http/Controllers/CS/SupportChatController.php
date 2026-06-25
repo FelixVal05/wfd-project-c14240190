@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\CS;
 
 use App\Http\Controllers\Controller;
@@ -11,18 +12,22 @@ class SupportChatController extends Controller
     public function index()
     {
         $chats = SupportChat::with('user', 'latestMessage')
-            ->where(function($q) {
+            ->where(function ($q) {
                 $q->where('cs_id', auth()->id())
-                ->orWhereNull('cs_id');
+                    ->orWhereNull('cs_id');
             })
             ->latest()->get();
+
         return view('cs.chats.index', compact('chats'));
     }
 
     public function show($id)
     {
         $chat = SupportChat::with('messages.sender', 'user')->findOrFail($id);
-        if (!$chat->cs_id) $chat->update(['cs_id' => auth()->id()]);
+        if (! $chat->cs_id) {
+            $chat->update(['cs_id' => auth()->id()]);
+        }
+
         return view('cs.chats.show', compact('chat'));
     }
 
@@ -34,6 +39,7 @@ class SupportChatController extends Controller
             'sender_id' => auth()->id(),
             'message' => $request->message,
         ]);
+
         return back();
     }
 
@@ -46,6 +52,7 @@ class SupportChatController extends Controller
             ->get()
             ->reverse()
             ->values();
+
         return response()->json($messages);
     }
 }

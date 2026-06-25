@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blokees ERD Viewer</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        @media (prefers-color-scheme: dark) {
+            body {
+                background-color: #1e1e1e;
+                color: #f8f9fa;
+            }
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        @media (prefers-color-scheme: dark) {
+            .container {
+                background: #252526;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            }
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        @media (prefers-color-scheme: dark) {
+            h1 {
+                border-bottom-color: #3e3e3e;
+            }
+        }
+        #erd { 
+            overflow-x: auto; 
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        #erd svg { 
+            min-width: 900px; 
+            height: auto;
+        }
+        .error-box {
+            color: #dc3545;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Blokees Database Entity Relationship Diagram (ERD)</h1>
+    <div id="erd">
+        <p style="text-align: center; color: #666;">Sedang memuat diagram...</p>
+    </div>
+</div>
+
+<script type="module">
+// Menggunakan CDN Mermaid versi stabil terbaru (v11)
+import mermaid from 'https://esm.sh/mermaid@11/dist/mermaid.esm.min.mjs';
+
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+
+// Memastikan font sistem siap sebelum melakukan proses render diagram
+await document.fonts.ready;
+
+mermaid.initialize({
+  startOnLoad: false,
+  theme: dark ? 'dark' : 'base',
+  fontFamily: '"Segoe UI", sans-serif',
+  er: { 
+    diagramPadding: 20, 
+    layoutDirection: 'TB', 
+    minEntityWidth: 140 
+  },
+  themeVariables: {
+    darkMode: dark,
+    fontSize: '12px',
+    fontFamily: '"Segoe UI", sans-serif',
+    lineColor: dark ? '#9c9a92' : '#73726c',
+    textColor: dark ? '#c2c0b6' : '#3d3d3a',
+  },
+});
+
+// Struktur data diagram ERD Anda
+const diagram = `erDiagram
+  users ||--o{ wallets : has
+  users ||--o{ topups : makes
+  users ||--o{ otps : receives
+  users ||--o{ bans : "banned"
+  users ||--o{ reports : submits
+  users ||--o{ support_chats : opens
+  users ||--o{ support_messages : sends
+  users ||--o{ seller_messages : sends
+  users ||--o{ product_reviews : writes
+  users ||--o{ admin_orders : places
+  users ||--o{ seller_orders : places
+  users ||--o{ seller_stocks : owns
+
+  brands ||--o{ editions : has
+  editions ||--o{ products : contains
+  products ||--o{ images : has
+  products ||--o{ admin_order_items : in
+  products ||--o{ seller_stocks : stocked
+
+  admin_orders ||--o{ admin_order_items : contains
+  admin_orders ||--o| order_confirmations : has
+
+  seller_stocks ||--o{ seller_order_items : in
+  seller_stocks ||--o{ product_reviews : for
+
+  seller_orders ||--o{ seller_order_items : contains
+  seller_orders ||--o| seller_order_confirmations : has
+
+  support_chats ||--o{ support_messages : has
+
+  users { int id PK
+    string name
+    string email
+    enum role
+    enum original_role }
+  wallets { int id PK
+    int user_id FK
+    decimal balance }
+  topups { int id PK
+    int user_id FK
+    decimal amount
+    enum status }
+  otps { int id PK
+    int user_id FK
+    string code
+    string type
+    boolean used }
+  brands { int id PK
+    string name }
+  editions { int id PK
+    int brand_id FK
+    string name }
+  products { int id PK
+    int edition_id FK
+    string name_product
+    decimal price_product
+    int stock }
+  images { int id PK
+    int product_id FK
+    string image_path }
+  news { int id PK
+    string title
+    text content }
+  admin_orders { int id PK
+    int seller_id FK
+    decimal total_price
+    enum status
+    string payment_token }
+  admin_order_items { int id PK
+    int admin_order_id FK
+    int product_id FK
+    int quantity
+    decimal price }
+  order_confirmations { int id PK
+    int admin_order_id FK
+    string photo
+    text review }
+  seller_stocks { int id PK
+    int seller_id FK
+    int product_id FK
+    int stock
+    decimal selling_price }
+  seller_orders { int id PK
+    int user_id FK
+    int seller_id FK
+    decimal total_price
+    enum status
+    string payment_token }
+  seller_order_items { int id PK
+    int seller_order_id FK
+    int seller_stock_id FK
+    int quantity
+    decimal price }
+  seller_order_confirmations { int id PK
+    int seller_order_id FK
+    string photo
+    text review
+    tinyint rating }
+  product_reviews { int id PK
+    int user_id FK
+    int seller_stock_id FK
+    tinyint rating
+    text review }
+  bans { int id PK
+    int user_id FK
+    int banned_by FK
+    text reason
+    timestamp banned_until }
+  reports { int id PK
+    int reporter_id FK
+    int seller_stock_id FK
+    text reason
+    enum status }
+  support_chats { int id PK
+    int user_id FK
+    int cs_id FK
+    enum status }
+  support_messages { int id PK
+    int support_chat_id FK
+    int sender_id FK
+    text message }
+  seller_messages { int id PK
+    int seller_stock_id FK
+    int sender_id FK
+    int receiver_id FK
+    text message }`;
+
+async function renderDiagram() {
+  try {
+    // Proses render Mermaid menjadi SVG string
+    const { svg } = await mermaid.render('erd-svg', diagram);
+    document.getElementById('erd').innerHTML = svg;
+    
+    // Memperhalus kotak node (mengubah path melengkung menjadi elemen rect murni agar lebih rapi)
+    document.querySelectorAll('#erd svg .node').forEach(node => {
+      const firstPath = node.querySelector('path[d]');
+      if (!firstPath) return;
+      const d = firstPath.getAttribute('d');
+      const nums = d.match(/-?[\d.]+/g)?.map(Number);
+      if (!nums || nums.length < 8) return;
+      const xs = [nums[0], nums[2], nums[4], nums[6]];
+      const ys = [nums[1], nums[3], nums[5], nums[7]];
+      const x = Math.min(...xs), y = Math.min(...ys);
+      const w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', x); rect.setAttribute('y', y);
+      rect.setAttribute('width', w); rect.setAttribute('height', h);
+      rect.setAttribute('rx', '6'); // Membuat sudut kotak agak tumpul/rounded halus
+      
+      for (const a of ['fill', 'stroke', 'stroke-width', 'class', 'style']) {
+        if (firstPath.hasAttribute(a)) rect.setAttribute(a, firstPath.getAttribute(a));
+      }
+      firstPath.replaceWith(rect);
+    });
+  } catch(e) {
+    console.error("Detail Error:", e);
+    document.getElementById('erd').innerHTML = `
+        <div class="error-box">
+            <strong>ERD Render Error:</strong> ${e.message}<br>
+            <small>Silakan periksa konsol pengembang (F12) untuk detail teknis.</small>
+        </div>
+    `;
+  }
+}
+
+// Menjalankan fungsi render setelah script termuat utuh
+renderDiagram();
+</script>
+
+</body>
+</html>

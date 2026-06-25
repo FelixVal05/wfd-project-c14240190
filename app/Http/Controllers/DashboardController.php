@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Brand;
 use App\Models\Edition;
 use App\Models\Product;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -40,14 +39,14 @@ class DashboardController extends Controller
             ->get();
 
         $stats = [
-            'total_brands'   => Brand::count(),
+            'total_brands' => Brand::count(),
             'total_editions' => Edition::count(),
             'total_products' => Product::count(),
         ];
 
         return view('admin.dashboard', compact(
-            'brandDistribution', 
-            'rarityDistribution', 
+            'brandDistribution',
+            'rarityDistribution',
             'editionsPerBrand',
             'avgProductsPerEdition',
             'stats'

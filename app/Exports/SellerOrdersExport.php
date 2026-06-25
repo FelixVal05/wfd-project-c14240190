@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Exports;
 
 use App\Models\SellerOrder;
@@ -11,6 +12,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 class SellerOrdersExport implements FromCollection, WithHeadings, WithMapping, WithStyles
 {
     protected $filters;
+
     protected $sellerId;
 
     public function __construct(array $filters, int $sellerId)
@@ -25,14 +27,18 @@ class SellerOrdersExport implements FromCollection, WithHeadings, WithMapping, W
             ->where('seller_id', $this->sellerId)
             ->where('payment_verified', true);
 
-        if (!empty($this->filters['from']))
+        if (! empty($this->filters['from'])) {
             $query->whereDate('created_at', '>=', $this->filters['from']);
-        if (!empty($this->filters['to']))
+        }
+        if (! empty($this->filters['to'])) {
             $query->whereDate('created_at', '<=', $this->filters['to']);
-        if (!empty($this->filters['status']))
+        }
+        if (! empty($this->filters['status'])) {
             $query->where('status', $this->filters['status']);
-        if (!empty($this->filters['product']))
-            $query->whereHas('items.sellerStock.product', fn($q) => $q->where('name_product', 'like', '%' . $this->filters['product'] . '%'));
+        }
+        if (! empty($this->filters['product'])) {
+            $query->whereHas('items.sellerStock.product', fn ($q) => $q->where('name_product', 'like', '%'.$this->filters['product'].'%'));
+        }
 
         return $query->latest()->get();
     }
@@ -47,8 +53,8 @@ class SellerOrdersExport implements FromCollection, WithHeadings, WithMapping, W
         return [
             $order->id,
             $order->user->name,
-            $order->items->map(fn($i) => $i->sellerStock->product->name_product . ' x' . $i->quantity)->join(', '),
-            'Rp ' . number_format($order->total_price, 0, ',', '.'),
+            $order->items->map(fn ($i) => $i->sellerStock->product->name_product.' x'.$i->quantity)->join(', '),
+            'Rp '.number_format($order->total_price, 0, ',', '.'),
             ucfirst($order->status),
             $order->created_at->format('d M Y'),
         ];

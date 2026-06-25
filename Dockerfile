@@ -31,4 +31,12 @@ COPY .docker/apache.conf /etc/apache2/sites-available/000-default.conf
 
 EXPOSE 80
 
+RUN mkdir -p /var/www/html/public/assets/brands \
+    /var/www/html/public/assets/editions \
+    /var/www/html/public/assets/products \
+    /var/www/html/public/assets/news \
+    && chmod -R 777 /var/www/html/public/assets \
+    && chmod -R 777 /var/www/html/storage \
+    && chmod -R 777 /var/www/html/bootstrap/cache
+
 CMD ["bash", "-c", "a2dismod mpm_event mpm_worker; a2enmod mpm_prefork; apache2-foreground"]

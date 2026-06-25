@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\User;
@@ -8,8 +9,15 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    public function showLogin() { return view('auth.login'); }
-    public function showRegister() { return view('auth.register'); }
+    public function showLogin()
+    {
+        return view('auth.login');
+    }
+
+    public function showRegister()
+    {
+        return view('auth.register');
+    }
 
     public function login(Request $request)
     {
@@ -18,7 +26,7 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        if (!Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+        if (! Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
             return back()->withErrors(['email' => 'Email atau password salah.']);
         }
 
@@ -27,12 +35,14 @@ class AuthController extends Controller
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
+
             return back()->withErrors([
-                'email' => 'Your account is banned until ' . $ban->banned_until->format('d M Y H:i') . '. Reason: ' . $ban->reason
+                'email' => 'Your account is banned until '.$ban->banned_until->format('d M Y H:i').'. Reason: '.$ban->reason,
             ]);
         }
 
         $request->session()->regenerate();
+
         return redirect()->intended($this->redirectByRole());
     }
 
@@ -53,6 +63,7 @@ class AuthController extends Controller
         ]);
         $user->wallet()->create(['balance' => 0]);
         Auth::login($user);
+
         return redirect()->route('user.dashboard');
     }
 
@@ -61,12 +72,13 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('login');
     }
 
     private function redirectByRole(): string
     {
-        return match(Auth::user()->role) {
+        return match (Auth::user()->role) {
             'admin' => route('admin.dashboard'),
             'customer_support' => route('cs.dashboard'),
             'seller' => route('seller.dashboard'),

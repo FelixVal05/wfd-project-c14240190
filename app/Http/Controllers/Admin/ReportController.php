@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
 
 use App\Exports\AdminOrdersExport;
@@ -13,14 +14,18 @@ class ReportController extends Controller
     {
         $query = AdminOrder::with('seller', 'items.product');
 
-        if ($request->filled('from'))
+        if ($request->filled('from')) {
             $query->whereDate('created_at', '>=', $request->from);
-        if ($request->filled('to'))
+        }
+        if ($request->filled('to')) {
             $query->whereDate('created_at', '<=', $request->to);
-        if ($request->filled('status'))
+        }
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
-        if ($request->filled('seller'))
-            $query->whereHas('seller', fn($q) => $q->where('name', 'like', '%' . $request->seller . '%'));
+        }
+        if ($request->filled('seller')) {
+            $query->whereHas('seller', fn ($q) => $q->where('name', 'like', '%'.$request->seller.'%'));
+        }
 
         $orders = $query->latest()->get();
         $total = $orders->where('status', 'finished')->sum('total_price');
@@ -31,6 +36,7 @@ class ReportController extends Controller
     public function export(Request $request)
     {
         $filters = $request->only(['from', 'to', 'status', 'seller']);
-        return Excel::download(new AdminOrdersExport($filters), 'admin-orders-' . now()->format('Ymd') . '.xlsx');
+
+        return Excel::download(new AdminOrdersExport($filters), 'admin-orders-'.now()->format('Ymd').'.xlsx');
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
@@ -12,12 +13,15 @@ class UserController extends Controller
     {
         $query = User::where('role', '!=', 'admin');
 
-        if ($request->filled('role'))
+        if ($request->filled('role')) {
             $query->where('role', $request->role);
-        if ($request->filled('search'))
-            $query->where('name', 'like', '%' . $request->search . '%');
+        }
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%'.$request->search.'%');
+        }
 
         $users = $query->with('wallet')->latest()->get();
+
         return view('admin.users.index', compact('users'));
     }
 
@@ -51,6 +55,7 @@ class UserController extends Controller
     public function edit($id)
     {
         $user = User::findOrFail($id);
+
         return view('admin.users.edit', compact('user'));
     }
 
@@ -60,7 +65,7 @@ class UserController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $id,
+            'email' => 'required|email|unique:users,email,'.$id,
             'role' => 'required|in:user,customer_support',
             'password' => 'nullable|min:8|confirmed',
         ]);
@@ -70,10 +75,12 @@ class UserController extends Controller
         $user->name = $request->name;
         $user->email = $request->email;
 
-        if ($request->filled('password'))
+        if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
+        }
 
         $user->save();
+
         return redirect()->route('admin.users.index')->with('success', 'User updated successfully.');
     }
 
@@ -89,6 +96,7 @@ class UserController extends Controller
         }
 
         $user->delete();
+
         return redirect()->route('admin.users.index')->with('success', 'User deleted successfully.');
     }
 }

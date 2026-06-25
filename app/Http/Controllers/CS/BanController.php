@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\CS;
 
 use App\Http\Controllers\Controller;
@@ -11,6 +12,7 @@ class BanController extends Controller
     public function index()
     {
         $users = User::whereIn('role', ['user', 'seller'])->with('ban')->get();
+
         return view('cs.bans.index', compact('users'));
     }
 
@@ -28,7 +30,7 @@ class BanController extends Controller
             [
                 'banned_by' => auth()->id(),
                 'reason' => $request->reason,
-                'banned_until' => now()->addDays((int)$request->days),
+                'banned_until' => now()->addDays((int) $request->days),
             ]
         );
 
@@ -38,6 +40,7 @@ class BanController extends Controller
     public function unban($id)
     {
         Ban::where('user_id', $id)->delete();
+
         return back()->with('success', 'User unbanned.');
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\CS;
 
 use App\Http\Controllers\Controller;
@@ -11,6 +12,7 @@ class ReportController extends Controller
     {
         $reports = Report::with('reporter', 'sellerStock.product', 'sellerStock.seller')
             ->latest()->get();
+
         return view('cs.reports.index', compact('reports'));
     }
 
@@ -18,6 +20,7 @@ class ReportController extends Controller
     {
         $request->validate(['status' => 'required|in:reviewed,dismissed']);
         Report::findOrFail($id)->update(['status' => $request->status]);
+
         return back()->with('success', 'Report status updated.');
     }
 }

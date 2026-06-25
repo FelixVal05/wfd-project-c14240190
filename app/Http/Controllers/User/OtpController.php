@@ -1,7 +1,9 @@
 <?php
+
 namespace App\Http\Controllers\User;
 
 use App\Models\Otp;
+use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 
 class OtpController
@@ -22,7 +24,7 @@ class OtpController
         ]);
 
         Mail::raw("Your OTP code: $code (valid 5 minutes)", function ($msg) use ($userId) {
-            $msg->to(\App\Models\User::find($userId)->email)
+            $msg->to(User::find($userId)->email)
                 ->subject('Your OTP Code - Blokees');
         });
 
@@ -39,7 +41,9 @@ class OtpController
             ->latest()
             ->first();
 
-        if ($otp) $otp->update(['used' => true]);
+        if ($otp) {
+            $otp->update(['used' => true]);
+        }
 
         return $otp;
     }
