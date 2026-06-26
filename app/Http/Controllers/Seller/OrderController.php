@@ -117,26 +117,34 @@ class OrderController extends Controller
     // Verifikasi saat QR discan
     public function verifyPayment($token)
     {
-        $order = AdminOrder::where('payment_token', $token)
-            ->where('payment_verified', false)
-            ->where('status', 'pending')
-            ->where('created_at', '>=', now()->subMinutes(10))
-            ->firstOrFail();
+        try {
+            \DB::transaction(function () use ($token) {
+                $order = AdminOrder::where('payment_token', $token)
+                    ->where('payment_verified', false)
+                    ->where('status', 'pending')
+                    ->where('created_at', '>=', now()->subMinutes(10))
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-        $seller = $order->seller;
+                $seller = $order->seller;
 
-        if ($seller->wallet->balance < $order->total_price) {
-            return response()->json(['success' => false, 'message' => 'Insufficient balance.']);
+                if ($seller->wallet->balance < $order->total_price) {
+                    throw new \Exception('Insufficient balance.');
+                }
+
+                $seller->wallet->decrement('balance', $order->total_price);
+
+                $admin = User::where('role', 'admin')->first();
+                $admin->wallet->increment('balance', $order->total_price);
+
+                $order->update(['payment_verified' => true]);
+            });
+
+            return response()->json(['success' => true]);
+
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()]);
         }
-
-        $seller->wallet->decrement('balance', $order->total_price);
-
-        $admin = User::where('role', 'admin')->first();
-        $admin->wallet->increment('balance', $order->total_price);
-
-        $order->update(['payment_verified' => true]);
-
-        return response()->json(['success' => true]);
     }
 
     public function index()
