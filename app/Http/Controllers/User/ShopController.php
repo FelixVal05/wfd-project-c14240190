@@ -131,26 +131,25 @@ class ShopController extends Controller
             ->where('payment_verified', false)
             ->where('status', 'pending')
             ->where('created_at', '>=', now()->subMinutes(10))
+            ->lockForUpdate()
             ->firstOrFail();
 
-        $user = $order->user;
+        \DB::transaction(function () use ($order) {
+            $user = $order->user;
 
-        if ($user->wallet->balance < $order->total_price) {
-            return response()->json(['success' => false, 'message' => 'Insufficient balance.']);
-        }
+            if ($user->wallet->balance < $order->total_price) {
+                throw new \Exception('Insufficient balance.');
+            }
 
-        // Kurangi saldo user
-        $user->wallet->decrement('balance', $order->total_price);
+            $user->wallet->decrement('balance', $order->total_price);
+            $order->seller->wallet->increment('balance', $order->total_price);
 
-        // Tambah saldo seller
-        $order->seller->wallet->increment('balance', $order->total_price);
+            foreach ($order->items as $item) {
+                $item->sellerStock->decrement('stock', $item->quantity);
+            }
 
-        // Kurangi stock seller
-        foreach ($order->items as $item) {
-            $item->sellerStock->decrement('stock', $item->quantity);
-        }
-
-        $order->update(['payment_verified' => true]);
+            $order->update(['payment_verified' => true]);
+        });
 
         return response()->json(['success' => true]);
     }
