@@ -22,7 +22,7 @@ Create your products here
             </div>
             <div>
                 <label for="rarity_product" class="block mb-2.5 text-sm font-medium text-heading">✨Rarity Product</label>
-                <select name="rarity_product" class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full px-3 py-2.5 shadow-xs appearance-none cursor-pointer">
+                <select name="rarity_product" required class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full px-3 py-2.5 shadow-xs appearance-none cursor-pointer">
                     <option value="" disabled selected>Select Rarity</option>
                     <option value="common">Common</option>
                     <option value="rare">Rare</option>
@@ -41,7 +41,7 @@ Create your products here
             </div>
             <div>
                 <label for="production_date" class="block mb-2.5 text-sm font-medium text-heading">🗓️Production Date</label>
-                <input type="date" name="production_date" class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full px-3 py-2.5 shadow-xs placeholder:text-body"/>
+                <input type="date" name="production_date" required class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full px-3 py-2.5 shadow-xs placeholder:text-body"/>
             </div>
         </div>
 
@@ -49,7 +49,7 @@ Create your products here
             @if ($editions->isNotEmpty())
             <div>
                 <label for="edition_id" class="block mb-2.5 text-sm font-medium text-heading">🎫Edition</label>
-                <select name="edition_id" class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full px-3 py-2.5 shadow-xs appearance-none cursor-pointer">
+                <select name="edition_id" required class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full px-3 py-2.5 shadow-xs appearance-none cursor-pointer">
                     <option value="" disabled selected>Select Edition</option>
                     @foreach ($editions as $i)
                         <option value="{{ $i->id }}">{{$i->name_edition}}</option>

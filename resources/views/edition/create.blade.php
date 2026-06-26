@@ -26,7 +26,7 @@ Create new and various editions
             </div>
             <div>
                 <label for="size" class="block mb-2.5 text-sm font-medium text-heading">Size</label>
-                <select name="size" class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full px-3 py-2.5 shadow-xs appearance-none cursor-pointer">
+                <select name="size" required class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full px-3 py-2.5 shadow-xs appearance-none cursor-pointer">
                     <option value="" disabled selected>Select Size</option>
                     <option value="small">Small</option>
                     <option value="medium">Medium</option>
@@ -36,7 +36,7 @@ Create new and various editions
             @if ($brands->isNotEmpty())
             <div>
                 <label for="brand_id" class="block mb-2.5 text-sm font-medium text-heading">Brand</label>
-                <select name="brand_id" class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full px-3 py-2.5 shadow-xs appearance-none cursor-pointer">
+                <select name="brand_id" required class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full px-3 py-2.5 shadow-xs appearance-none cursor-pointer">
                     <option value="" disabled selected>Select Brand</option>
                     @foreach ($brands as $i)
                         <option value="{{ $i->id }}">{{$i->name_brand}}</option>
