@@ -127,31 +127,36 @@ class ShopController extends Controller
 
     public function verifyPayment($token)
     {
-        $order = SellerOrder::where('payment_token', $token)
-            ->where('payment_verified', false)
-            ->where('status', 'pending')
-            ->where('created_at', '>=', now()->subMinutes(10))
-            ->lockForUpdate()
-            ->firstOrFail();
+        try {
+            \DB::transaction(function () use ($token) {
+                $order = SellerOrder::where('payment_token', $token)
+                    ->where('payment_verified', false)
+                    ->where('status', 'pending')
+                    ->where('created_at', '>=', now()->subMinutes(10))
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-        \DB::transaction(function () use ($order) {
-            $user = $order->user;
+                $user = $order->user;
 
-            if ($user->wallet->balance < $order->total_price) {
-                throw new \Exception('Insufficient balance.');
-            }
+                if ($user->wallet->balance < $order->total_price) {
+                    throw new \Exception('Insufficient balance.');
+                }
 
-            $user->wallet->decrement('balance', $order->total_price);
-            $order->seller->wallet->increment('balance', $order->total_price);
+                $user->wallet->decrement('balance', $order->total_price);
+                $order->seller->wallet->increment('balance', $order->total_price);
 
-            foreach ($order->items as $item) {
-                $item->sellerStock->decrement('stock', $item->quantity);
-            }
+                foreach ($order->items as $item) {
+                    $item->sellerStock->decrement('stock', $item->quantity);
+                }
 
-            $order->update(['payment_verified' => true]);
-        });
+                $order->update(['payment_verified' => true]);
+            });
 
-        return response()->json(['success' => true]);
+            return response()->json(['success' => true]);
+
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()]);
+        }
     }
 
     public function waiting($id)
