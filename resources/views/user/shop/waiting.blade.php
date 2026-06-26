@@ -59,6 +59,7 @@ codeReader.decodeFromVideoDevice(null, 'video', (result, err) => {
     if (!scanning) return;
     if (result) {
         scanning = false;
+        codeReader.reset();
         status.textContent = 'QR detected! Processing...';
         statusDot.classList.remove('bg-yellow-400');
         statusDot.classList.add('bg-blue-500');
